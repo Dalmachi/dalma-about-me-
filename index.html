@@ -162,7 +162,7 @@ const load = it => { if (it.loaded) return; it.loaded = true; it.cards.forEach(c
   c.node.src = c.kind === 'v' ? playable(tries[0]) : tries[0];
 }); };
 const io = new IntersectionObserver(es => es.forEach(e => {
-  const it = items.find(x => x.s === e.target); it.vis = e.isIntersecting ? e.intersectionRatio : 0; it.s.classList.toggle('in', it.vis > .45);
+  const it = items.find(x => x.s === e.target); it.vis = e.isIntersecting ? e.intersectionRatio : 0; it.r = e.boundingClientRect; it.ir = e.intersectionRect; it.s.classList.toggle('in', it.vis > .45);
 }), { threshold: Array.from({ length: 21 }, (_, i) => i / 20) });
 const near = new IntersectionObserver(es => es.forEach(e => { const it = items.find(x => x.s === e.target); if (e.isIntersecting) load(it); }), { rootMargin: '900px 0px' });
 items.forEach(it => { io.observe(it.s); near.observe(it.s); });
@@ -194,6 +194,18 @@ function build() {
     const dt = Math.min(.05, (now - lt) / 1000); lt = now; const px = mouse.sx, py = mouse.sy;
     mouse.sx += (mouse.x - mouse.sx) * Math.min(1, dt * 5); mouse.sy += (mouse.y - mouse.sy) * Math.min(1, dt * 5);
     const moved = Math.abs(mouse.sx - px) + Math.abs(mouse.sy - py) > .0005;
+    /* which section is the reader actually on? the one whose middle is closest to the
+       reading line (40% down the screen), and only once most of it is on screen */
+    const seen = items.filter(it => it.vis > 0 && it.ir);
+    let focus = null;
+    if (seen.length) {
+      const top = Math.min(...seen.map(it => it.ir.top)), bot = Math.max(...seen.map(it => it.ir.bottom));
+      const line = top + (bot - top) * .5; let best = 1e9;
+      seen.forEach(it => { const d = Math.abs((it.r.top + it.r.bottom) / 2 - line); if (d < best) { best = d; focus = it; } });
+      /* only when the section is roughly centred on screen, not just peeking in */
+      if (focus && (focus.vis < .7 || best > (bot - top) * .2)) focus = null;
+    }
+    items.forEach(it => it.onIt = it === focus);
     items.forEach(it => { if (it.vis > 0) draw(it, dt, moved); });
     requestAnimationFrame(frame);
   })(lt);
@@ -207,9 +219,9 @@ function draw(it, dt, moved) {
   }
   /* EDIT ME: HOLD = how long the closed capsule stays on screen before it opens (seconds),
      OPEN_TIME = how long the opening takes (seconds). */
-  const HOLD = .35, OPEN_TIME = .8;
+  const HOLD = .25, OPEN_TIME = .55;
   const now = performance.now() / 1000;
-  if (it.vis > .55) { if (it.seenAt == null) it.seenAt = now; } else if (it.vis < .3) it.seenAt = null;
+  if (it.onIt) { if (it.seenAt == null) it.seenAt = now; } else if (it.vis < .5) it.seenAt = null;  /* opens only on the section being read */
   const ready = it.seenAt != null && now - it.seenAt > HOLD;
   const target = ready ? 1 : 0, before = it.o;
   if (target > it.o) it.o = Math.min(1, it.o + dt / OPEN_TIME);       /* opens slowly and steadily */
