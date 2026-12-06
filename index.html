@@ -25,7 +25,7 @@ body{margin:0;background:#fff;color:var(--ink);font-family:"Inter","Helvetica Ne
 .card{position:absolute;overflow:hidden;background:var(--c);box-shadow:0 20px 40px rgba(0,0,0,.18);transform:translate(-50%,-50%) scale(.28);opacity:0;pointer-events:none}
 .card iframe{position:absolute;border:0;background:#000}
 .card .fb{position:absolute;inset:0;display:grid;place-items:center;padding:12px;text-align:center;font-size:15px;font-weight:600;text-transform:uppercase}
-.card .tag{position:absolute;left:8px;top:8px;z-index:2;padding:5px 9px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--ink);font-size:11px;font-weight:600;pointer-events:none}
+.card .tag{position:absolute;left:6px;top:6px;z-index:2;padding:3px 7px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1px var(--ink);font-size:9px;line-height:1.2;font-weight:600;letter-spacing:.01em;pointer-events:none;white-space:nowrap}
 @media (max-width:760px){
   :root{--section:700px}
   .fact,.fact.r{grid-template-columns:100%;grid-template-rows:auto 1fr;align-items:stretch;row-gap:20px;padding:40px 24px 32px}
@@ -64,7 +64,7 @@ const FACTS = [
     media: [ { src: MEDIA.drawing, ratio: 4 / 3 } ] },
   { title: "Growing Through Design", color: "#F2C94C",
     text: "In high school, I began to grow not only as a person, but also as a designer. My love of animation expanded: I moved from drawing characters frame by frame to exploring motion graphics and other ways to bring ideas to life.",
-    media: [ { src: MEDIA.violin, ratio: 1.4, label: "Animated" }, { src: MEDIA.motion, ratio: 1.4, label: "Started to be motion" } ],
+    media: [ { src: MEDIA.violin, ratio: 1.4, label: "After Effects debut" }, { src: MEDIA.motion, ratio: 1.4, label: "Animated" } ],
     /* both cards the same size; "layout" lets a section place its cards its own way */
     layout: [{ x: -.6, y: .82, s: 2.3, r: -3 }, { x: .6, y: -.82, s: 2.3, r: 3 }] },
   { title: "Loving My Friends", color: "#6B42C8",
@@ -205,10 +205,19 @@ function draw(it, dt, moved) {
     const needH = Math.max(6 * R0, 2 * it.hy + .7, 3.6 * R0 / it.cam.aspect, (2 * it.hx + .7) / it.cam.aspect) / SIZE, dist = needH / 2 / Math.tan(15 * PI / 180);
     it.cam.position.set(0, 0, dist); it.cam.lookAt(0, 0, 0); it.cam.updateProjectionMatrix(); it.view = h / needH;
   }
-  const target = clamp01((it.vis - .35) / .4), before = it.o;
-  it.o += (target - it.o) * Math.min(1, dt * 6); if (Math.abs(it.o - target) < .002) it.o = target;
+  /* EDIT ME: HOLD = how long the closed capsule stays on screen before it opens (seconds),
+     OPEN_TIME = how long the opening takes (seconds). */
+  const HOLD = .35, OPEN_TIME = .8;
+  const now = performance.now() / 1000;
+  if (it.vis > .55) { if (it.seenAt == null) it.seenAt = now; } else if (it.vis < .3) it.seenAt = null;
+  const ready = it.seenAt != null && now - it.seenAt > HOLD;
+  const target = ready ? 1 : 0, before = it.o;
+  if (target > it.o) it.o = Math.min(1, it.o + dt / OPEN_TIME);       /* opens slowly and steadily */
+  else it.o += (target - it.o) * Math.min(1, dt * 4);                  /* closes a bit quicker when it scrolls away */
+  if (Math.abs(it.o - target) < .002) it.o = target;
+  if (it.seenAt != null && !ready) it.dirty = true;                    /* keep checking while it waits */
   if (!it.dirty && !moved && it.o === before) return; it.dirty = false;
-  const L = it.look, o = it.o, unit = it.view * L.size;
+  const L = it.look, o = it.o < 1 ? it.o * it.o * (3 - 2 * it.o) : 1, unit = it.view * L.size;
   it.g.position.set(L.x * it.w / it.view * (it.cards.length > 1 ? .3 : .45), L.y * it.h / it.view * (it.cards.length > 1 ? .3 : .45), 0); it.g.scale.setScalar(L.size);
   const lift = OPEN[L.open](it.a, it.b, o);
   it.g.rotation.set(.15 + (1 - o) * .35 - mouse.sy * .12, (1 - o) * .5 + mouse.sx * .18, L.tilt);
