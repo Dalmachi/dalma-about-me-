@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>About</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Alegreya:ital,wght@1,400&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1c1c1a;--mute:#7a7873;--section:760px;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+html,body{overflow:hidden}
+body{margin:0;background:#fff;color:var(--ink);font-family:"Inter","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.fact{position:relative;height:var(--section);display:grid;grid-template-columns:1fr 1fr;grid-template-rows:100%;align-items:center;column-gap:clamp(24px,5%,80px);padding:48px clamp(24px,7%,110px)}
+.fact.r .txt{order:2}.fact.r .spot{order:1}
+.spot{position:relative;height:100%;min-height:0;min-width:0}
+.spot canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.txt{position:relative;left:var(--tx,0);top:var(--ty,0);max-width:460px;opacity:.15;transform:translateY(30px);transition:opacity .7s,transform .9s cubic-bezier(.2,.8,.2,1)}
+.fact.in .txt{opacity:1;transform:none}
+.num{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;letter-spacing:.06em;color:var(--mute)}
+.num i{width:11px;height:11px;border-radius:50%;box-shadow:0 0 0 1.5px var(--ink)}
+.txt h2{margin:14px 0 0;font-family:"Inter","Helvetica Neue",Arial,sans-serif;font-size:32px;line-height:1.15;font-weight:500;letter-spacing:-.01em;text-wrap:balance}
+.txt h2 .alt{font-family:"Alegreya",Georgia,serif;font-style:italic;font-weight:400;font-size:36px;letter-spacing:0}
+.txt p{margin:16px 0 0;font-family:"Inter","Helvetica Neue",Arial,sans-serif;font-size:16px;font-weight:400;line-height:1.55;color:#3a3936;max-width:42ch}
+.card{position:absolute;overflow:hidden;background:var(--c);box-shadow:0 20px 40px rgba(0,0,0,.18);transform:translate(-50%,-50%) scale(.28);opacity:0;pointer-events:none}
+.card iframe{position:absolute;border:0;background:#000}
+.card .fb{position:absolute;inset:0;display:grid;place-items:center;padding:12px;text-align:center;font-size:15px;font-weight:600;text-transform:uppercase}
+.card .tag{position:absolute;left:8px;top:8px;z-index:2;padding:5px 9px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--ink);font-size:11px;font-weight:600;pointer-events:none}
+@media (max-width:760px){
+  :root{--section:1000px}
+  .fact,.fact.r{grid-template-columns:100%;grid-template-rows:auto 1fr;align-items:stretch;row-gap:20px;padding:40px 24px 32px}
+  .fact .txt,.fact.r .txt{order:1;left:0;top:0;max-width:none}
+  .fact .spot,.fact.r .spot{order:2}
+  .txt p{font-size:16px;max-width:none}
+}
+</style>
+</head>
+<body>
+<main id="facts"></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* Your photos and videos live in the media folder next to this page (no outside player, so no logo). */
+const MEDIA = {
+  drawing: "media/drawing.jpg",
+  instax1: "media/instax1.jpg",
+  instax2: "media/instax2.jpg",
+  figma: "media/figma.jpg",
+  classroom: "media/classroom.jpg",
+  subway: "media/subway.jpg",
+  booth: "media/booth.jpg",
+  dance: "media/dance.mp4",
+  motion: "media/motion.mp4",
+  violin: "media/violin.mp4"
+};
+</script>
+<script>
+const JS = id => "https://jumpshare.com/embed/" + id;
+const FACTS = [
+  { title: "Born to Loving Art", color: "#8FB4F0",
+    text: "When I was little, I was drawn to all kinds of art. I joined clubs and programs, tried new activities, and kept discovering things I loved. Drawing became a special favorite, but my curiosity also took me from dance (look at those moves!) to playing instruments and creating animations.",
+    media: [ { src: MEDIA.dance, ratio: 1 } ] },
+  { title: "Finding My Creative Rhythm", color: "#9BCB8A",
+    text: "Trying different activities taught me that creativity can take many forms. I loved learning by experimenting, making things, and seeing where each new interest could lead.",
+    media: [ { src: MEDIA.drawing, ratio: 4 / 3 } ] },
+  { title: "Growing Through Design", color: "#F2C94C",
+    text: "In high school, I began to grow not only as a person, but also as a designer. My love of animation expanded: I moved from drawing characters frame by frame to exploring motion graphics and other ways to bring ideas to life.",
+    media: [ { src: MEDIA.motion, ratio: 720 / 640, label: "Started to be motion" }, { src: MEDIA.violin, ratio: 720 / 412, label: "Animated" } ] },
+  { title: "Loving My Friends", color: "#6B42C8",
+    text: "My friends are an important part of my life. They make me laugh, encourage me, and share the little moments that make each day special. I’m grateful to have them by my side as I grow, create, and try new things.",
+    media: [ { src: MEDIA.instax1, ratio: 477 / 760 }, { src: MEDIA.instax2, ratio: 477 / 760 }, { src: MEDIA.booth, ratio: 356 / 980 }, { src: MEDIA.subway, ratio: 4 / 3 } ] },
+  { title: "Currently: Creating and Leading Together", color: "#F29A8B",
+    text: "I’ve continued to grow through leadership, serving as Vice President of Advertising and Digital Design and as a Figma Campus Leader. These experiences let me support other creatives, share what I’ve learned, and keep growing alongside my community.",
+    media: [ { src: MEDIA.figma, ratio: 3 / 2 }, { src: MEDIA.classroom, ratio: 900 / 651 } ] }
+];
+/* EDIT ME: how big the capsules and photos are. 1 = full size, smaller = smaller (try 0.6 to 0.9). */
+const SIZE = 0.72;
+const PI = Math.PI, R0 = 1, mouse = { x: 0, y: 0, sx: 0, sy: 0 }, clamp01 = v => Math.max(0, Math.min(1, v));
+const LOOKS = [
+  { open: 'lid',   tilt: -.22, x: -.06, y:  .03, size: 1.00, tx:  0, ty: -70 },
+  { open: 'twist', tilt:  .26, x: -.10, y: -.10, size:  .90, tx: 40, ty:  60 },
+  { open: 'split', tilt: -.12, x:  .05, y:  .08, size: 1.05, tx: 20, ty: -40 },
+  { open: 'pop',   tilt:  .36, x: -.07, y: -.12, size:  .92, tx:  0, ty:  70 },
+  { open: 'lift',  tilt: -.34, x:  .10, y:  .06, size:  .97, tx: 30, ty: -60 }
+];
+/* Where the cards sit once the capsule opens, measured in capsule sizes from its middle.
+   s = the card's longest side, r = a small tilt in degrees.
+   One card turns with its capsule; groups stay upright and are laid out like a little scrapbook. */
+const LAYOUT = {
+  1: [{ x: 0, y: 0, s: 2.8, r: null }],
+  2: [{ x: -.55, y: .82, s: 2.35, r: -3 }, { x: .6, y: -.88, s: 2.2, r: 2.5 }],
+  3: [{ x: -.6, y: 1.15, s: 1.9, r: -3 }, { x: .6, y: 0, s: 1.9, r: 3 }, { x: -.6, y: -1.15, s: 1.9, r: -2 }],
+  /* friends: two Instax prints side by side, the photo-booth strip beside them, the subway selfie underneath */
+  4: [{ x: -1.18, y: .78, s: 2.2, r: -5 }, { x: .18, y: .98, s: 2.2, r: 4 }, { x: 1.45, y: .32, s: 2.75, r: 2 }, { x: -.5, y: -1.38, s: 2.35, r: -2.5 }]
+};
+const OPEN = {
+  lift(a, b, o)  { a.position.set(0, 1.4 * o, 0); a.rotation.set(-.28 * o, 0, .12 * o); b.position.set(0, -1.4 * o, 0); b.rotation.set(.28 * o, 0, -.08 * o); return 0; },
+  lid(a, b, o)   { const t = .7 * o; a.position.set(.55 * (1 - Math.cos(t)), 1.3 * o + .2 * Math.sin(t), 0); a.rotation.set(-.15 * o, 0, -t); b.position.set(0, -1.25 * o, 0); b.rotation.set(.25 * o, 0, 0); return .05 * o; },
+  twist(a, b, o) { a.position.set(0, 1.45 * o, 0); a.rotation.set(-.24 * o, 1.6 * o, .08 * o); b.position.set(0, -1.35 * o, 0); b.rotation.set(.24 * o, -.5 * o, 0); return .05 * o; },
+  split(a, b, o) { a.position.set(.22 * o, 1.38 * o, 0); a.rotation.set(-.2 * o, 0, -.22 * o); b.position.set(-.22 * o, -1.38 * o, 0); b.rotation.set(.2 * o, 0, -.22 * o); return 0; },
+  pop(a, b, o)   { a.position.set(0, 1.7 * o, 0); a.rotation.set(-.38 * o, .25 * o, 0); b.position.set(0, -1.2 * o, 0); b.rotation.set(.28 * o, 0, 0); return .22 * o; }
+};
+const main = document.getElementById('facts');
+const items = FACTS.map((f, i) => {
+  const s = document.createElement('section');
+  s.className = 'fact' + (i % 2 ? '' : ' r');
+  s.innerHTML = '<div class="txt"><div class="num"><i></i><span></span></div><h2></h2><p></p></div><div class="spot"><canvas></canvas></div>';
+  s.querySelector('.num i').style.background = f.color;
+  s.querySelector('.num span').textContent = String(i + 1).padStart(2, '0');
+  /* title: the last word goes in Alegreya Italic, like "Selected Works".
+     To pick different words, wrap them in *stars* in the title, e.g. "Loving *My Friends*". */
+  { const h2 = s.querySelector('h2'), esc = t => String(t).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
+    const t = f.title.trim();
+    h2.innerHTML = /\*.+?\*/.test(t) ? esc(t).replace(/\*(.+?)\*/g, '<span class="alt">$1</span>')
+      : t.includes(' ') ? esc(t.slice(0, t.lastIndexOf(' ') + 1)) + '<span class="alt">' + esc(t.slice(t.lastIndexOf(' ') + 1)) + '</span>' : '<span class="alt">' + esc(t) + '</span>'; } s.querySelector('p').textContent = f.text;
+  const look = LOOKS[i % 5], txt = s.querySelector('.txt'), spot = s.querySelector('.spot');
+  txt.style.setProperty('--tx', look.tx + 'px'); txt.style.setProperty('--ty', look.ty + 'px');
+  const media = f.media.slice(0, 4), cards = LAYOUT[media.length].map((pos, k) => {
+    const el = document.createElement('div'); el.className = 'card'; el.style.setProperty('--c', f.color); 
+    const sr = media[k].src, isFile = /^data:video\//i.test(sr) || /\.(mp4|webm|mov)(\?|#|$)/i.test(sr), isImg = /^data:image\//i.test(sr) || /\.(jpe?g|png|gif|webp|avif)(\?|#|$)/i.test(sr);
+    const n = document.createElement(isFile ? 'video' : isImg ? 'img' : 'iframe');
+    if (isFile) { n.muted = true; n.loop = true; n.playsInline = true; n.autoplay = true; n.preload = 'auto'; n.setAttribute('muted', ''); n.setAttribute('playsinline', ''); n.setAttribute('webkit-playsinline', ''); n.disablePictureInPicture = true; }
+    else if (!isImg) { n.setAttribute('allow', 'autoplay; fullscreen'); n.setAttribute('allowfullscreen', ''); }
+    n.title = media[k].label || f.title;
+    n.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0';
+    el.appendChild(n);
+    if (media[k].label) { const t = document.createElement('div'); t.className = 'tag'; t.textContent = media[k].label; el.appendChild(t); }
+    spot.appendChild(el); return { el, pos, node: n, src: sr, ratio: media[k].ratio || 16 / 9, kind: isFile ? 'v' : isImg ? 'i' : 'f' };
+  });
+  main.appendChild(s);
+  /* how much room the open cards need, so the view always fits them */
+  let hx = 0, hy = 0;
+  cards.forEach(c => { const p = c.pos, w0 = c.ratio >= 1 ? p.s : p.s * c.ratio, h0 = c.ratio >= 1 ? p.s / c.ratio : p.s;
+    const t = Math.abs((cards.length > 1 ? (p.r || 0) / 57.3 : look.tilt)), w = w0 * Math.cos(t) + h0 * Math.sin(t), h = w0 * Math.sin(t) + h0 * Math.cos(t);
+    hx = Math.max(hx, Math.abs(p.x) + w / 2); hy = Math.max(hy, Math.abs(p.y) + h / 2); });
+  return { hx, hy, f, s, spot, canvas: s.querySelector('canvas'), cards, look, vis: 0, o: 0, dirty: true, loaded: false, w: 0, h: 0, view: 1 };
+});
+/* load each photo/video when it's near. If it isn't in the media folder, also look next to the page
+   (in case the files were uploaded without the folder). */
+const load = it => { if (it.loaded) return; it.loaded = true; it.cards.forEach(c => {
+  if (c.kind === 'f') return;
+  const tries = [c.src]; if (/^media\//.test(c.src)) tries.push(c.src.replace(/^media\//, ''));
+  let t = 0; c.node.addEventListener('error', () => { if (++t < tries.length) { c.node.src = tries[t]; if (c.kind === 'v') c.node.load(); } });
+  c.node.src = tries[0];
+}); };
+const io = new IntersectionObserver(es => es.forEach(e => {
+  const it = items.find(x => x.s === e.target); it.vis = e.isIntersecting ? e.intersectionRatio : 0; it.s.classList.toggle('in', it.vis > .45);
+}), { threshold: Array.from({ length: 21 }, (_, i) => i / 20) });
+const near = new IntersectionObserver(es => es.forEach(e => { const it = items.find(x => x.s === e.target); if (e.isIntersecting) load(it); }), { rootMargin: '900px 0px' });
+items.forEach(it => { io.observe(it.s); near.observe(it.s); });
+
+function build() {
+  const col = h => new THREE.Color(h).convertSRGBToLinear();
+  items.forEach(it => {
+    const R = new THREE.WebGLRenderer({ canvas: it.canvas, antialias: true, alpha: true, powerPreference: 'low-power' });
+    R.setClearColor(0xffffff, 0); R.setPixelRatio(Math.min(devicePixelRatio, 1.25));
+    R.outputEncoding = THREE.sRGBEncoding; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
+    const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, .1, 100), es = new THREE.Scene();
+    es.add(new THREE.Mesh(new THREE.SphereGeometry(20, 16, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(.5, .49, .47), side: THREE.BackSide })));
+    [[-6, 7, 6, 6, 4, 6], [7, 3, -4, 2, 7, 5], [5, 2, 7, 3, 3, 2]].forEach(([x, y, z, w, h, s]) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(s, s, s), side: THREE.DoubleSide }));
+      m.position.set(x, y, z); m.lookAt(0, 1, 0); es.add(m);
+    });
+    scene.environment = new THREE.PMREMGenerator(R).fromScene(es, .04).texture;
+    const sun = new THREE.DirectionalLight(0xffffff, 1.1); sun.position.set(-3, 6, 9); scene.add(sun);
+    const c = col(it.f.color), dark = new THREE.MeshStandardMaterial({ color: col('#1d1d1b'), roughness: .3 });
+    const m1 = new THREE.MeshStandardMaterial({ color: c, roughness: .16, side: THREE.DoubleSide });
+    const m2 = new THREE.MeshStandardMaterial({ color: c.clone().lerp(new THREE.Color(1, 1, 1), .22), roughness: .22, side: THREE.DoubleSide });
+    const g = new THREE.Group(), a = new THREE.Mesh(new THREE.SphereGeometry(R0, 36, 14, 0, PI * 2, 0, PI / 2), m1), b = new THREE.Mesh(new THREE.SphereGeometry(R0, 36, 14, 0, PI * 2, PI / 2, PI / 2), m2);
+    const seam = new THREE.TorusGeometry(R0, R0 * .03, 6, 48).rotateX(PI / 2);
+    a.add(new THREE.Mesh(seam, dark)); b.add(new THREE.Mesh(seam, dark)); g.add(a, b); scene.add(g);
+    Object.assign(it, { R, scene, cam, g, a, b });
+  });
+  let lt = performance.now();
+  (function frame(now) {
+    const dt = Math.min(.05, (now - lt) / 1000); lt = now; const px = mouse.sx, py = mouse.sy;
+    mouse.sx += (mouse.x - mouse.sx) * Math.min(1, dt * 5); mouse.sy += (mouse.y - mouse.sy) * Math.min(1, dt * 5);
+    const moved = Math.abs(mouse.sx - px) + Math.abs(mouse.sy - py) > .0005;
+    items.forEach(it => { if (it.vis > 0) draw(it, dt, moved); });
+    requestAnimationFrame(frame);
+  })(lt);
+}
+function draw(it, dt, moved) {
+  const w = it.spot.clientWidth, h = it.spot.clientHeight; if (!w || !h) return;
+  if (w !== it.w || h !== it.h) {
+    it.w = w; it.h = h; it.dirty = true; it.R.setSize(w, h, false); it.cam.aspect = w / h;
+    const needH = Math.max(6 * R0, 2 * it.hy + .7, 3.6 * R0 / it.cam.aspect, (2 * it.hx + .7) / it.cam.aspect) / SIZE, dist = needH / 2 / Math.tan(15 * PI / 180);
+    it.cam.position.set(0, 0, dist); it.cam.lookAt(0, 0, 0); it.cam.updateProjectionMatrix(); it.view = h / needH;
+  }
+  const target = clamp01((it.vis - .35) / .4), before = it.o;
+  it.o += (target - it.o) * Math.min(1, dt * 6); if (Math.abs(it.o - target) < .002) it.o = target;
+  if (!it.dirty && !moved && it.o === before) return; it.dirty = false;
+  const L = it.look, o = it.o, unit = it.view * L.size;
+  it.g.position.set(L.x * it.w / it.view * (it.cards.length > 1 ? .3 : .45), L.y * it.h / it.view * (it.cards.length > 1 ? .3 : .45), 0); it.g.scale.setScalar(L.size);
+  const lift = OPEN[L.open](it.a, it.b, o);
+  it.g.rotation.set(.15 + (1 - o) * .35 - mouse.sy * .12, (1 - o) * .5 + mouse.sx * .18, L.tilt);
+  it.R.render(it.scene, it.cam);
+  const group = it.cards.length > 1, ct = group ? 1 : Math.cos(L.tilt), st = group ? 0 : Math.sin(L.tilt);
+  const cx = it.w / 2 + L.x * it.w * (group ? .3 : .45), cy = it.h / 2 - L.y * it.h * (group ? .3 : .45);
+  it.cards.forEach((c, k) => {
+    const p = c.pos, e = clamp01((o - .35 - k * .1) / .55), ee = 1 - Math.pow(1 - e, 3), yy = p.y + lift;
+    const rx = p.x * ct - yy * st, ry = p.x * st + yy * ct, d = p.s * unit, el = c.el;
+    const cw = c.ratio >= 1 ? d : d * c.ratio, ch = c.ratio >= 1 ? d / c.ratio : d;
+    el.style.width = cw.toFixed(1) + 'px'; el.style.height = ch.toFixed(1) + 'px';
+    el.style.left = (cx + rx * unit).toFixed(1) + 'px'; el.style.top = (cy - ry * unit).toFixed(1) + 'px';
+    const rot = group ? (p.r || 0) : (p.r || 0) - L.tilt * 57.3;
+    el.style.transform = 'translate(-50%,-50%) rotate(' + rot.toFixed(1) + 'deg) scale(' + (.28 + .72 * ee).toFixed(3) + ')';
+    el.style.opacity = Math.min(1, e * 2).toFixed(3); el.style.pointerEvents = e > .9 ? 'auto' : 'none';
+    if (c.kind === 'f') { if (o > .45 && !c.node.getAttribute('src')) c.node.src = c.src + (c.src.includes('?') ? '&' : '?') + 'autoplay=1&muted=1&mute=1&loop=1'; }
+    else if (c.kind === 'v') { if (o > .3) { if (c.node.paused) c.node.play().catch(() => {}); } else if (!c.node.paused) c.node.pause(); }
+  });
+}
+addEventListener('pointermove', e => { mouse.x = e.clientX / innerWidth * 2 - 1; mouse.y = -(e.clientY / innerHeight) * 2 + 1; }, { passive: true });
+try { if (window.THREE) build(); else items.forEach(it => it.s.classList.add('in')); }
+catch (err) { items.forEach(it => it.s.classList.add('in')); }
+</script>
+</body>
+</html>
