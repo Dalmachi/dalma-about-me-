@@ -140,6 +140,12 @@ const load = it => { if (it.loaded) return; it.loaded = true; it.cards.forEach(c
   if (c.kind === 'f') return;
   const tries = [c.src]; if (/^media\//.test(c.src)) tries.push(c.src.replace(/^media\//, ''));
   let t = 0; c.node.addEventListener('error', () => { if (++t < tries.length) { c.node.src = tries[t]; if (c.kind === 'v') c.node.load(); } });
+  if (c.kind === 'v') {   /* videos start by themselves (muted, looping) as soon as their capsule is open */
+    const go = () => { if (it.o > .3 && c.node.paused) { const p = c.node.play(); if (p && p.catch) p.catch(() => {}); } };
+    c.node.addEventListener('loadeddata', go); c.node.addEventListener('canplay', go);
+    ['pointerdown', 'touchstart', 'scroll', 'wheel', 'keydown'].forEach(ev => addEventListener(ev, go, { passive: true }));
+    setInterval(go, 700);
+  }
   c.node.src = tries[0];
 }); };
 const io = new IntersectionObserver(es => es.forEach(e => {
