@@ -78,11 +78,11 @@ const FACTS = [
 const SIZE = 1;
 const PI = Math.PI, R0 = 1, mouse = { x: 0, y: 0, sx: 0, sy: 0 }, clamp01 = v => Math.max(0, Math.min(1, v));
 const LOOKS = [
-  { open: 'lid',   tilt: -.22, x: -.06, y:  .03, size: 1.00, tx:  0, ty: -70 },
-  { open: 'twist', tilt:  .26, x: -.10, y: -.10, size:  .90, tx: 40, ty:  60 },
-  { open: 'split', tilt: -.12, x:  .05, y:  .08, size: 1.05, tx: 20, ty: -40 },
-  { open: 'pop',   tilt:  .36, x: -.07, y: -.12, size:  .92, tx:  0, ty:  70 },
-  { open: 'lift',  tilt: -.34, x:  .10, y:  .06, size:  .97, tx: 30, ty: -60 }
+  { open: 'lid',   tilt: -.22, x: -.06, y:  .00, size: 1.00, tx:  0, ty: -15 },
+  { open: 'twist', tilt:  .26, x: -.10, y: -.03, size:  .90, tx: 40, ty:  15 },
+  { open: 'split', tilt: -.12, x:  .05, y:  .08, size: 1.05, tx: 20, ty: -25 },
+  { open: 'pop',   tilt:  .36, x: -.07, y: -.12, size:  .92, tx:  0, ty:  30 },
+  { open: 'lift',  tilt: -.34, x:  .10, y:  .06, size:  .97, tx: 30, ty: -25 }
 ];
 /* Where the cards sit once the capsule opens, measured in capsule sizes from its middle.
    s = the card's longest side, r = a small tilt in degrees.
@@ -219,7 +219,7 @@ function draw(it, dt, moved) {
   }
   /* EDIT ME: HOLD = how long the closed capsule stays on screen before it opens (seconds),
      OPEN_TIME = how long the opening takes (seconds). */
-  const HOLD = .25, OPEN_TIME = .55;
+  const HOLD = .12, OPEN_TIME = .35;
   const now = performance.now() / 1000;
   if (it.onIt) { if (it.seenAt == null) it.seenAt = now; } else if (it.vis < .5) it.seenAt = null;  /* opens only on the section being read */
   const ready = it.seenAt != null && now - it.seenAt > HOLD;
