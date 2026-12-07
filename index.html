@@ -26,8 +26,16 @@ body{margin:0;background:#fff;color:var(--ink);font-family:"Inter","Helvetica Ne
 .card iframe{position:absolute;border:0;background:#000}
 .card .fb{position:absolute;inset:0;display:grid;place-items:center;padding:12px;text-align:center;font-size:15px;font-weight:600;text-transform:uppercase}
 .card .tag{position:absolute;left:6px;top:6px;z-index:2;padding:3px 7px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1px var(--ink);font-size:9px;line-height:1.2;font-weight:600;letter-spacing:.01em;pointer-events:none;white-space:nowrap}
+/* TABLET: tidier columns, no sideways nudge, slightly smaller titles */
+@media (min-width:761px) and (max-width:1100px){
+  .fact{column-gap:32px;padding:24px 40px}
+  .fact .txt,.fact.r .txt{left:0!important;max-width:none}
+  .txt h2{font-size:26px}
+  .txt h2 .alt{font-size:30px}
+  .txt p{font-size:15px}
+}
 @media (max-width:760px){
-  :root{--section:700px}
+  :root{--section:880px}
   .fact,.fact.r{grid-template-columns:100%;grid-template-rows:auto 1fr;align-items:stretch;row-gap:20px;padding:40px 24px 32px}
   .fact .txt,.fact.r .txt{order:1;left:0;top:0;max-width:none}
   .fact .spot,.fact.r .spot{order:2}
@@ -77,7 +85,11 @@ const FACTS = [
     media: [ { src: MEDIA.figma, ratio: 3 / 2 }, { src: MEDIA.classroom, ratio: 900 / 651 } ] }
 ];
 /* EDIT ME: how big the capsules and photos are. 1 = full size, smaller = smaller (try 0.6 to 0.9). */
-const SIZE = 1;
+const SIZE = 1;   /* EDIT ME: capsule + photo size on desktop */
+const PHONE_SIZE = 1.15;   /* EDIT ME: capsule + photo size on phones */
+/* tablets (761–1100px wide) get slightly smaller capsules and photos so nothing crowds the edges */
+const TABLET_SIZE = .84;
+const isTablet = () => innerWidth > 760 && innerWidth <= 1100;
 const PI = Math.PI, R0 = 1, mouse = { x: 0, y: 0, sx: 0, sy: 0 }, clamp01 = v => Math.max(0, Math.min(1, v));
 const LOOKS = [
   { open: 'lid',   tilt: -.22, x: -.06, y:  .00, size: 1.00, tx:  0, ty: -15 },
@@ -117,7 +129,7 @@ const items = FACTS.map((f, i) => {
     h2.innerHTML = /\*.+?\*/.test(t) ? esc(t).replace(/\*(.+?)\*/g, '<span class="alt">$1</span>')
       : t.includes(' ') ? esc(t.slice(0, t.lastIndexOf(' ') + 1)) + '<span class="alt">' + esc(t.slice(t.lastIndexOf(' ') + 1)) + '</span>' : '<span class="alt">' + esc(t) + '</span>'; } s.querySelector('p').textContent = f.text;
   const look = LOOKS[i % 5], txt = s.querySelector('.txt'), spot = s.querySelector('.spot');
-  txt.style.setProperty('--tx', look.tx + 'px'); txt.style.setProperty('--ty', look.ty + 'px');
+  txt.style.setProperty('--tx', look.tx + 'px'); txt.style.setProperty('--ty', (isTablet() ? look.ty / 2 : look.ty) + 'px');
   const media = f.media.slice(0, 4), cards = (f.layout || LAYOUT[media.length]).map((pos, k) => {
     const el = document.createElement('div'); el.className = 'card'; el.style.setProperty('--c', f.color); 
     const sr = media[k].src, isFile = /^data:video\//i.test(sr) || /\.(mp4|webm|mov)(\?|#|$)/i.test(sr), isImg = /^data:image\//i.test(sr) || /\.(jpe?g|png|gif|webp|avif)(\?|#|$)/i.test(sr);
@@ -221,7 +233,7 @@ function draw(it, dt, moved) {
   const w = it.spot.clientWidth, h = it.spot.clientHeight; if (!w || !h) return;
   if (w !== it.w || h !== it.h) {
     it.w = w; it.h = h; it.dirty = true; it.R.setSize(w, h, false); it.cam.aspect = w / h;
-    const needH = Math.max(6 * R0, 2 * it.hy + .7, 3.6 * R0 / it.cam.aspect, (2 * it.hx + .7) / it.cam.aspect) / SIZE, dist = needH / 2 / Math.tan(15 * PI / 180);
+    const needH = Math.max(6 * R0, 2 * it.hy + .7, 3.6 * R0 / it.cam.aspect, (2 * it.hx + .7) / it.cam.aspect) / (isTablet() ? TABLET_SIZE : innerWidth <= 760 ? PHONE_SIZE : SIZE), dist = needH / 2 / Math.tan(15 * PI / 180);
     it.cam.position.set(0, 0, dist); it.cam.lookAt(0, 0, 0); it.cam.updateProjectionMatrix(); it.view = h / needH;
   }
   /* EDIT ME: HOLD = how long the closed capsule stays on screen before it opens (seconds),
