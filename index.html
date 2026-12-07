@@ -202,10 +202,15 @@ function build() {
     let focus = null;
     if (seen.length) {
       const top = Math.min(...seen.map(it => it.ir.top)), bot = Math.max(...seen.map(it => it.ir.bottom));
-      const line = top + (bot - top) * .5; let best = 1e9;
-      seen.forEach(it => { const d = Math.abs((it.r.top + it.r.bottom) / 2 - line); if (d < best) { best = d; focus = it; } });
-      /* only when the section is roughly centred on screen, not just peeking in */
-      if (focus && (focus.vis < .7 || best > (bot - top) * .2)) focus = null;
+      const line = (top + bot) / 2; let best = -1;
+      seen.forEach(it => {
+        const shown = it.ir.bottom - it.ir.top, d = Math.abs((it.r.top + it.r.bottom) / 2 - line);
+        const score = shown - d * .25;                       /* most on screen, then closest to the middle */
+        if (score > best) { best = score; focus = it; }
+      });
+      /* it has to be mostly on screen (or fill most of the screen), not just peeking in */
+      const shown = focus ? focus.ir.bottom - focus.ir.top : 0;
+      if (focus && focus.vis < .6 && shown < (bot - top) * .6) focus = null;
     }
     items.forEach(it => it.onIt = it === focus);
     items.forEach(it => { if (it.vis > 0) draw(it, dt, moved); });
@@ -251,6 +256,19 @@ function draw(it, dt, moved) {
     else if (c.kind === 'v') { if (o > .3) { if (c.node.paused) c.node.play().catch(() => {}); } else if (!c.node.paused) c.node.pause(); }
   });
 }
+/* FIT TO THE EMBED: whatever height the Framer Embed is set to, the 5 sections share it,
+   so the last capsule is never cut off. MIN_* = the smallest a section may get; if the
+   Embed is shorter than 5 of those, the page scrolls inside the Embed instead of breaking. */
+const MIN_DESKTOP = 400, MIN_PHONE = 540;
+const fitToEmbed = () => {
+  if (window.self === window.top) return;                       /* opened on its own: keep normal sizes */
+  const phone = matchMedia('(max-width:760px)').matches;
+  const min = phone ? MIN_PHONE : MIN_DESKTOP, each = Math.floor(innerHeight / FACTS.length);
+  document.documentElement.style.setProperty('--section', Math.max(min, each) + 'px');
+  const tooShort = each < min;
+  document.documentElement.style.overflowY = document.body.style.overflowY = tooShort ? 'auto' : 'hidden';
+};
+fitToEmbed(); addEventListener('resize', () => { fitToEmbed(); items.forEach(it => it.dirty = true); });
 /* tell Framer how tall this page is, so the Embed can be set to "Fit Content" */
 const sendHeight = () => {
   const h = Math.ceil(document.getElementById('facts').getBoundingClientRect().height);
